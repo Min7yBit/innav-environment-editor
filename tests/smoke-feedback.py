@@ -1,6 +1,7 @@
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
- browser=p.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ browser=p.chromium.launch(headless=True,**({'executable_path':'/usr/bin/chromium'} if Path('/usr/bin/chromium').exists() else {}),args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1400,'height':820})
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
@@ -12,7 +13,8 @@ with sync_playwright() as p:
  page.set_content(html)
  page.add_style_tag(content=(root/'styles.css').read_text())
  page.add_style_tag(content=(root/'experience.css').read_text())
- for f in ['three-view.js','app.js','experience.js']:
+ page.add_style_tag(content=(root/'redesign.css').read_text())
+ for f in ['three-view.js','app.js','experience.js','redesign.js']:
   page.add_script_tag(content=(root/f).read_text())
  print('splash',page.locator('.launch-screen').count(),page.locator('.recent-item').count(),'errors',errors)
  page.locator('[data-ex-action=projects]').first.click()

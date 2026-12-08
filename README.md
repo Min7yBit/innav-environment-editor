@@ -156,3 +156,16 @@ For QA, check a tall building (15+ levels), selecting a level in the stack and s
 From **Route Preview**, switch the view toggle to **3D**, choose the floor containing your starting room, and press **Pick** beside Start. Click the top surface of a room or its destination marker to assign the endpoint. Change floor (if needed), press **Pick** beside End, and click the destination room or marker. The chosen start is highlighted in teal, and the end in violet. The original dropdowns remain available. Press **Calculate route** to compute a path from the configured navigation graph. Room endpoints use their nearby connected navigation nodes; an unconnected floor cannot produce a successful cross-floor route. Orbit/Pivot and Free Fly camera navigation remain available; in Free Fly use left-click to select, right-drag to look.
 
 **QA:** Verify 2D picking continues working; in 3D test room and POI picking for both endpoints, switching floors between picks, switching between Orbit and Free Fly, and calculating a route. Save / export remains unchanged. This is a static browser editor and all project data remains in the browser until JSON export.
+
+## December 2026 redesign (Draw / Connect / Check)
+
+`redesign.css` and `redesign.js` load after `experience.js` and restyle and restructure the editor to match Team Pathfinder's December 2026 editor design. They reuse the existing data model, tools, routing and validation; no saved project data changes.
+
+- **Modes in the header:** **Draw** (rooms, doors, lifts, stairs, escalators, destinations), **Connect** (path nodes and links; rooms fade back so the graph stands out) and **Check** (validation issues on the left, route testing on the right). The Check tab shows a badge with the number of errors and warnings. The left navigation rail is hidden in the editor because the modes replace it.
+- **Floor stack:** the left panel shows floors as a stack, highest first. Blue lines show which floors have lift and stair path nodes. Below it, an outline lists the rooms, destinations and doors/connectors on the current floor. Items with a validation issue are flagged.
+- **Canvas:** a paper-style plan with a floating tool dock (same keys as before: V, H, R, D, L, S, E, P, N, C). The 2D / 3D / Stack switch sits at the top centre. The floor picker and Grid / Paths / Destinations toggles are top right. In 3D the dock switches to Orbit, Free fly and Focus.
+- **Selection bar:** selecting a room, destination, node or connector shows a small bar above it with **Route here** (opens Check with a route to that room), **Done** and **Delete**.
+- **Check:** issues are numbered, give the floor, and open the object in Draw when clicked. **Floor health** summarises errors and warnings per floor. **Report** opens the full validation page.
+- **Colours:** charcoal workspace; orange for editing and selection; blue for paths and routes; red and amber for errors and warnings.
+
+The browser tests in `tests/` now load the redesign files too.
