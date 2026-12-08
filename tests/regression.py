@@ -3,13 +3,13 @@ from pathlib import Path
 import re
 root=Path(__file__).resolve().parent.parent
 with sync_playwright() as p:
- browser=p.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ browser=p.chromium.launch(headless=True,**({'executable_path':'/usr/bin/chromium'} if Path('/usr/bin/chromium').exists() else {}),args=['--no-sandbox'])
  for size in [(800,640),(1200,640),(1536,864)]:
   page=browser.new_page(viewport={'width':size[0],'height':size[1]})
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   html=re.sub(r'<script defer src="[^"]+"></script>','',(root/'index.html').read_text());page.set_content(html)
-  for f in ['styles.css','experience.css']:page.add_style_tag(content=(root/f).read_text())
-  for f in ['three-view.js','app.js','experience.js']:page.add_script_tag(content=(root/f).read_text())
+  for f in ['styles.css','experience.css','redesign.css']:page.add_style_tag(content=(root/f).read_text())
+  for f in ['three-view.js','app.js','experience.js','redesign.js']:page.add_script_tag(content=(root/f).read_text())
   page.locator('[data-ex-action=projects]').first.click();page.locator('.hub-card [data-ex-action=open]').first.click();page.locator('[data-ex-action=open-editor][data-ex-id="2d"]').click();page.locator('[data-action=view-mode][data-id="stack"]').click()
   stack=page.locator('.overview-wrap');initial=stack.evaluate('(e)=>e.scrollTop');page.locator('[data-action=stack-scroll][data-id="next"]').click();page.wait_for_timeout(400)
   scrolled=stack.evaluate('(e)=>e.scrollTop');assert scrolled>initial,(size,initial,scrolled)
